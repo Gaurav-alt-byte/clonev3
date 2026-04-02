@@ -17,7 +17,7 @@ const VerifyEmail = () => {
       }
 
       try {
-        const response = await apiClient.get(`/users/verify/${token}`);
+        const response = await apiClient.get(`/verify/${token}`);
         setStatus("success");
         setMessage(response.message || "Your email has been verified. You can now sign in.");
       } catch (error) {

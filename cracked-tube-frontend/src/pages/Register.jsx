@@ -39,10 +39,7 @@ const Register = () => {
 
     try {
       const response = await register(data);
-      // Ensure we extract from .data if wrapped by Axios
-      const resData = response?.data || response;
-      
-      if (isApiSuccess(resData) || response?.status === 200 || response?.status === 201) {
+      if (isApiSuccess(response)) {
         navigate("/login", {
           state: {
             message: "Account created. Check your inbox to verify your email before signing in.",
@@ -50,20 +47,9 @@ const Register = () => {
         });
         return;
       }
-      setError(getApiMessage(resData, "Registration failed"));
+      setError(getApiMessage(response, "Registration failed"));
     } catch (err) {
-      // Fallback extraction to forcefully catch backend string messages
-      const extractedMessage = 
-        err?.response?.data?.message || 
-        err?.response?.data || 
-        getErrorMessage(err);
-      
-      // Prevent rendering raw HTML if the backend crashes
-      if (typeof extractedMessage === 'string' && !extractedMessage.includes('<html')) {
-        setError(extractedMessage);
-      } else {
-        setError("Registration failed. Please check your details and try again.");
-      }
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
