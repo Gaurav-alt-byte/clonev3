@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Camera, Loader2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getApiMessage, getErrorMessage, isApiSuccess } from "../utils/helpers.js";
 
 const Register = () => {
   const { register } = useAuth();
@@ -36,13 +37,17 @@ const Register = () => {
 
     try {
       const response = await register(data);
-      if (response.sucess) {
-        navigate("/login");
+      if (isApiSuccess(response)) {
+        navigate("/login", {
+          state: {
+            message: "Account created. Check your inbox to verify your email before signing in.",
+          },
+        });
         return;
       }
-      setError(response.message || "Registration failed");
+      setError(getApiMessage(response, "Registration failed"));
     } catch (err) {
-      setError(err || "Registration failed");
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
