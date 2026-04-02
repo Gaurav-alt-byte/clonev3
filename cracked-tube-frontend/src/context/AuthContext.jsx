@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+
 import apiClient from "../api/axios.js";
+import { getApiMessage, getErrorMessage, isApiSuccess } from "../utils/helpers.js";
 
 export const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
@@ -9,7 +11,7 @@ export const AuthProvider = ({ children }) => {
   const checkUserStatus = async () => {
     try {
       const response = await apiClient.get("/users/current-user");
-      if (response.sucess) {
+      if (isApiSuccess(response)) {
         setUser(response.data);
       } else {
         setUser(null);
@@ -28,13 +30,13 @@ export const AuthProvider = ({ children }) => {
   const login = async (credentials) => {
     try {
       const response = await apiClient.post("/users/login", credentials);
-      if (response.sucess) {
+      if (isApiSuccess(response)) {
         setUser(response.data.user);
         return { success: true, data: response.data.user };
       }
-      return { success: false, message: response.message || "Login failed" };
+      return { success: false, message: getApiMessage(response, "Login failed") };
     } catch (error) {
-      return { success: false, message: error };
+      return { success: false, message: getErrorMessage(error) };
     }
   };
 

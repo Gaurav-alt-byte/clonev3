@@ -1,13 +1,16 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, Loader2, CheckCircle, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getApiMessage, getErrorMessage, isApiSuccess } from "../utils/helpers.js";
 
 const Register = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -36,13 +39,31 @@ const Register = () => {
 
     try {
       const response = await register(data);
-      if (response.sucess) {
-        navigate("/login");
+      // Ensure we extract from .data if wrapped by Axios
+      const resData = response?.data || response;
+      
+      if (isApiSuccess(resData) || response?.status === 200 || response?.status === 201) {
+        navigate("/login", {
+          state: {
+            message: "Account created. Check your inbox to verify your email before signing in.",
+          },
+        });
         return;
       }
-      setError(response.message || "Registration failed");
+      setError(getApiMessage(resData, "Registration failed"));
     } catch (err) {
-      setError(err || "Registration failed");
+      // Fallback extraction to forcefully catch backend string messages
+      const extractedMessage = 
+        err?.response?.data?.message || 
+        err?.response?.data || 
+        getErrorMessage(err);
+      
+      // Prevent rendering raw HTML if the backend crashes
+      if (typeof extractedMessage === 'string' && !extractedMessage.includes('<html')) {
+        setError(extractedMessage);
+      } else {
+        setError("Registration failed. Please check your details and try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -92,22 +113,41 @@ const Register = () => {
             required
           />
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={formData.password}
-            onChange={(event) => setFormData({ ...formData, password: event.target.value })}
-            className="w-full rounded-2xl border border-white/10 bg-black px-4 py-3 text-white outline-none transition placeholder:text-zinc-500 focus:border-blue-500"
-            required
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              placeholder="Password"
+              value={formData.password}
+              onChange={(event) => setFormData({ ...formData, password: event.target.value })}
+              className="w-full rounded-2xl border border-white/10 bg-black px-4 py-3 text-white outline-none transition placeholder:text-zinc-500 focus:border-blue-500"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-white"
+              aria-label="Toggle password visibility"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="flex cursor-pointer flex-col gap-2 rounded-2xl border border-dashed border-white/15 bg-white/5 px-4 py-4 text-sm text-zinc-300 transition hover:bg-white/10">
+            <label 
+              className={`flex cursor-pointer flex-col gap-2 rounded-2xl border border-dashed px-4 py-4 text-sm transition ${
+                files.avatar 
+                  ? "border-green-500/50 bg-green-500/10 text-green-400 hover:bg-green-500/20" 
+                  : "border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10"
+              }`}
+            >
               <span className="flex items-center gap-2 font-medium text-white">
-                <Camera size={18} /> Avatar
+                {files.avatar ? <CheckCircle size={18} className="text-green-500" /> : <Camera size={18} />}
+                Avatar
               </span>
-              <span className="text-xs text-zinc-400">Required</span>
+              <span className="truncate text-xs opacity-80">
+                {files.avatar ? files.avatar.name : "Required"}
+              </span>
               <input
                 type="file"
                 name="avatar"
@@ -118,11 +158,20 @@ const Register = () => {
               />
             </label>
 
-            <label className="flex cursor-pointer flex-col gap-2 rounded-2xl border border-dashed border-white/15 bg-white/5 px-4 py-4 text-sm text-zinc-300 transition hover:bg-white/10">
+            <label 
+              className={`flex cursor-pointer flex-col gap-2 rounded-2xl border border-dashed px-4 py-4 text-sm transition ${
+                files.cover_image 
+                  ? "border-green-500/50 bg-green-500/10 text-green-400 hover:bg-green-500/20" 
+                  : "border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10"
+              }`}
+            >
               <span className="flex items-center gap-2 font-medium text-white">
-                <Camera size={18} /> Cover image
+                {files.cover_image ? <CheckCircle size={18} className="text-green-500" /> : <Camera size={18} />}
+                Cover image
               </span>
-              <span className="text-xs text-zinc-400">Optional</span>
+              <span className="truncate text-xs opacity-80">
+                {files.cover_image ? files.cover_image.name : "Optional"}
+              </span>
               <input
                 type="file"
                 name="cover_image"
@@ -153,5 +202,4 @@ const Register = () => {
     </div>
   );
 };
-
 export default Register;

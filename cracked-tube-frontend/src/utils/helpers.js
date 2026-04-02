@@ -16,6 +16,29 @@ export const getErrorMessage = (error) => {
   return "An error occurred. Please try again.";
 };
 
+export const isApiSuccess = (response) => {
+  if (!response || typeof response !== "object") {
+    return false;
+  }
+
+  if (typeof response.success === "boolean") {
+    return response.success;
+  }
+
+  if (typeof response.sucess === "boolean") {
+    return response.sucess;
+  }
+
+  return false;
+};
+
+export const getApiMessage = (response, fallbackMessage = "Request failed") => {
+  if (typeof response?.message === "string" && response.message.trim()) {
+    return response.message;
+  }
+  return fallbackMessage;
+};
+
 /**
  * Debounce function to limit function calls during rapid events
  * @param {function} func - Function to debounce
