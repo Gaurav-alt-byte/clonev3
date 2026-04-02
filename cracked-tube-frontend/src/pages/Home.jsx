@@ -116,7 +116,7 @@ const Home = ({ refreshKey = 0 }) => {
   // Show loading skeleton only on initial load
   if (loading && videos.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0f0f0f] px-4 pb-20 pt-2">
+      <div className="app-shell min-h-screen bg-[#0f0f0f] px-4 pb-20 pt-2">
         <div className="sticky top-16 z-30 -mx-4 border-b border-white/5 bg-[#0f0f0f]/95 px-4 py-3 backdrop-blur">
           <div className="flex gap-3 overflow-x-auto">
             {categories.map((category) => (
@@ -150,7 +150,7 @@ const Home = ({ refreshKey = 0 }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f] px-4 pb-20 pt-2">
+    <div className="app-shell min-h-screen bg-[#0f0f0f] px-4 pb-20 pt-2">
       {/* Category Filter Bar */}
       <div className="sticky top-16 z-30 -mx-4 border-b border-white/5 bg-[#0f0f0f]/95 px-4 py-3 backdrop-blur">
         <div className="flex gap-3 overflow-x-auto scrollbar-hide">
@@ -196,8 +196,8 @@ const Home = ({ refreshKey = 0 }) => {
             {loadingMore && (
               <div className="flex items-center gap-2">
                 <div className="h-2 w-2 rounded-full bg-white animate-bounce" />
-                <div className="h-2 w-2 rounded-full bg-white animate-bounce" style={{ animationDelay: "0.2s" }} />
-                <div className="h-2 w-2 rounded-full bg-white animate-bounce" style={{ animationDelay: "0.4s" }} />
+                <div className="loading-dot-delay-200 h-2 w-2 rounded-full bg-white animate-bounce" />
+                <div className="loading-dot-delay-400 h-2 w-2 rounded-full bg-white animate-bounce" />
               </div>
             )}
           </div>

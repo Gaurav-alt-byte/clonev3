@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const Login = () => {
   const { login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -44,6 +45,12 @@ const Login = () => {
       <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#121212] p-8 shadow-soft">
         <h1 className="text-center text-3xl font-bold text-white">Welcome back</h1>
         <p className="mt-2 text-center text-sm text-zinc-400">Sign in to continue to CrackedTube.</p>
+
+        {location.state?.message && !error && (
+          <div className="mt-6 rounded-2xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">
+            {location.state.message}
+          </div>
+        )}
 
         {error && (
           <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">

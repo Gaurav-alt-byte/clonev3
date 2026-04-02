@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import apiClient from "../api/axios.js";
+import { getApiMessage, getErrorMessage, isApiSuccess } from "../utils/helpers.js";
 
 const UploadModal = ({ isOpen, onClose, onUploaded }) => {
   const [title, setTitle] = useState("");
@@ -33,15 +34,15 @@ const UploadModal = ({ isOpen, onClose, onUploaded }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      if (response.sucess) {
+      if (isApiSuccess(response)) {
         resetForm();
         onUploaded?.();
         onClose();
       } else {
-        setError(response.message || "Upload failed");
+        setError(getApiMessage(response, "Upload failed"));
       }
     } catch (uploadError) {
-      setError(uploadError || "Upload failed");
+      setError(getErrorMessage(uploadError));
     } finally {
       setLoading(false);
     }
